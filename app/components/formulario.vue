@@ -1,6 +1,5 @@
 <template>
-    <toast v-if="showToast" :message="toast.message" :type="toast.type" :hasIcon="toast.hasIcon" :title="toast.title"
-        :delay="toast.delay"
+    <Toast v-if="showToast" :message="toast.message" :type="toast.type" :hasIcon="toast.hasIcon" :title="toast.title"
         class="animate-fade-down animate-once animate-duration-[1500ms] animate-delay-[250ms] animate-ease-out" />
     <div class="text-[#2E4647] w-[90%] md:w-[60%] lg:w-1/2 h-full p-4 rounded-lg bg-white grid grid-rows gap-4">
         <section>
@@ -18,7 +17,7 @@
                             <label for="nome" class="text-sm font-light">Nome <span
                                     class="text-[#7EA698]">*</span></label>
                             <Field id="nome" name="nome" type="text" placeholder="Nome" validate-on-input
-                                class="w-full h-10 rounded-md border border-[#2E4647] p-2" />
+                                class="camposEntrada" />
                             <ErrorMessage class="msg-error" name="nome" />
                         </div>
 
@@ -26,7 +25,7 @@
                             <label for="sobrenome" class="text-sm font-light">Sobrenome <span
                                     class="text-[#7EA698]">*</span></label>
                             <Field id="sobrenome" name="sobrenome" type="text" placeholder="Sobrenome"
-                                class="w-full h-10 rounded-md border border-[#2E4647] p-2" validate-on-input />
+                                class="camposEntrada" validate-on-input />
                             <ErrorMessage class="msg-error" name="sobrenome" />
                         </div>
                     </section>
@@ -34,18 +33,25 @@
                         <label for="email" class="text-sm font-light">E-mail <span
                                 class="text-[#7EA698]">*</span></label>
                         <Field id="email" name="email" type="email" placeholder="E-mail"
-                            class="w-full h-10 rounded-md border border-[#2E4647] p-2" validate-on-input />
+class="camposEntrada"
+                            validate-on-input />
                         <ErrorMessage class="msg-error" name="email" />
                     </div>
-
                     <div>
-                        <label for="tipoContato" class="text-sm font-light">Necessidade de contato <span
-                                class="text-[#7EA698]">*</span></label>
-                        <ErrorMessage class="msg-error" name="tipoContato" />
-                        <div class="grid grid-row md:grid-cols-2 gap-2 mt-2">
-                            <BotaoRadio v-for="option in typeContact" :key="option.id" :label="option.label"
-                                :isAtivo="option.isAtivo" :id="option.id" />
-                        </div>
+                        <label for="tipoContato" class="text-sm font-light">
+                            Necessidade de contato <span class="text-[#7EA698]">*</span>
+                        </label>
+
+                        <Field name="tipoContato" v-slot="{ value, handleChange, errorMessage }">
+                            <div class="grid grid-row md:grid-cols-2 gap-2 mt-2">
+                                <BotaoRadio v-for="option in typeContact" :key="option.id" :id="option.id"
+                                    :label="option.label" :isAtivo="value === option.id"
+                                    @select="handleChange($event)" />
+                            </div>
+
+                            <p v-if="errorMessage" class="msg-error">{{ errorMessage }}</p>
+                        </Field>
+
                     </div>
 
                     <div>
@@ -68,7 +74,7 @@
 
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
-import { Form, Field, ErrorMessage } from 'vee-validate'
+import { Form, Field, ErrorMessage, useField } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import { validatorFormularioContato } from '../schemas/validatorFormularioContato'
 
@@ -81,7 +87,6 @@ const toast = reactive({
     type: 'success' as 'success' | 'error',
     hasIcon: true,
     title: '',
-    delay: 3000,
 })
 
 const initialValues = {
@@ -91,18 +96,16 @@ const initialValues = {
     mensagem: '',
 }
 
-const typeContact = ref({
-    suport: {
-        id: 1,
-        label: 'Suporte',
-        isAtivo: false,
-    },
-    inqGeral: {
-        id: 2,
-        label: 'Informações gerais',
-        isAtivo: false,
-    },
-})
+const typeContact = [
+    { id: 1, label: 'Suporte Técnico' },
+    { id: 2, label: 'Informações Gerais' },
+]
+
+const { value: tipoContatoValue, setValue: setTipoContato } = useField<number | undefined>('tipoContato')
+
+function handleSelectTipoContato(id: number) {
+    setTipoContato(id)
+}
 
 function showFeedbackToast(formularioEnviado: boolean) {
     if (formularioEnviado) {
@@ -121,7 +124,7 @@ function showFeedbackToast(formularioEnviado: boolean) {
 
     setTimeout(() => {
         showToast.value = false
-    }, toast.delay)
+    }, 5000)
 }
 
 function onSubmit(values: ICamposForm | Record<string, unknown>) {
@@ -131,12 +134,6 @@ function onSubmit(values: ICamposForm | Record<string, unknown>) {
 }
 
 function onInvalidSubmit({ values, errors, results }: InvalidSubmitContext) {
-    console.log('Formulário inválido:', {
-        values,
-        errors,
-        results,
-    })
-
     showFeedbackToast(false)
 }
 
@@ -157,5 +154,8 @@ interface InvalidSubmitContext {
 <style scoped>
 .msg-error {
     @apply text-red-500 text-xs;
+}
+.camposEntrada {
+    @apply w-full h-10 rounded-md border border-[#2E4647] p-2;
 }
 </style>

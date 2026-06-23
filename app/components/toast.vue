@@ -1,5 +1,5 @@
 <template>
-    <div class="w-1/2 py-3 px-5 rounded-lg flex absolute top-4 gap-4" :class="`toast ${props.type}
+    <div class="z-10 w-1/2 py-3 px-5 rounded-lg flex absolute top-4 gap-4" :class="`toast ${props.type}
     ${props.type === 'success' ? 'bg-green-900 text-gray-100' : ''}
     ${props.type === 'error' ? 'bg-red-900 text-gray-100' : ''}
     ${props.type === 'warning' ? 'bg-yellow-800 text-gray-100' : ''}

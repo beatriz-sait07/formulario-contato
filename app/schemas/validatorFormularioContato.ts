@@ -4,7 +4,7 @@ import {
   EMAIL_INVALIDO,
   MENSAGEM_INVALIDA,
   CAMPO_OBRIGATORIO,
-  CODIGO_INVALIDO,
+  TIPO_CONTATO_INVALIDO,
 } from "./MsgformularioContato";
 
 export const validatorFormularioContato = z.object({
@@ -23,14 +23,13 @@ export const validatorFormularioContato = z.object({
     .min(1, { message: CAMPO_OBRIGATORIO })
     .email({ message: EMAIL_INVALIDO }),
 
+  tipoContato: z
+    .number({ required_error: TIPO_CONTATO_INVALIDO })
+    .int()
+    .positive({ message: TIPO_CONTATO_INVALIDO }),
+
   mensagem: z
     .string()
     .min(1, { message: CAMPO_OBRIGATORIO })
     .min(10, { message: MENSAGEM_INVALIDA }),
-
-  code: z
-    .string()
-    .min(1, { message: CAMPO_OBRIGATORIO })
-    .min(6, { message: CODIGO_INVALIDO })
-    .max(6, { message: CODIGO_INVALIDO }),
 });
