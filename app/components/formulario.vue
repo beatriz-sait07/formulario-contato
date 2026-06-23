@@ -39,6 +39,17 @@
                     </div>
 
                     <div>
+                        <label for="tipoContato" class="text-sm font-light">Necessidade de contato <span
+                                class="text-[#7EA698]">*</span></label>
+                        <ErrorMessage class="msg-error" name="tipoContato" />
+                        <div class="grid grid-row md:grid-cols-2 gap-2 mt-2">
+                            <BotaoRadio v-for="option in typeContact" :key="option.id" :label="option.label"
+                                :isAtivo="option.isAtivo" :id="option.id" />
+                        </div>
+                    </div>
+
+
+                    <div>
                         <label for="mensagem" class="text-sm font-light">Mensagem <span
                                 class="text-[#7EA698]">*</span></label>
                         <Field id="mensagem" name="mensagem" as="textarea" placeholder="Mensagem"
@@ -80,6 +91,19 @@ const initialValues = {
     email: '',
     mensagem: '',
 }
+
+const typeContact = ref({
+    suport: {
+        id: 1,
+        label: 'Suporte',
+        isAtivo: false,
+    },
+    inqGeral: {
+        id: 2,
+        label: 'Informações gerais',
+        isAtivo: false,
+    },
+})
 
 function showFeedbackToast(formularioEnviado: boolean) {
     if (formularioEnviado) {
